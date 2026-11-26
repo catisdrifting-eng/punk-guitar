@@ -1,0 +1,59 @@
+.rotate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background-color: var(--color-yellow);
+  background-image: var(--texture-halftone);
+  background-size: var(--texture-halftone-size);
+  touch-action: none;
+}
+
+.rotate__card {
+  position: relative;
+  max-width: 300px;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  background: var(--color-paper);
+  border: var(--line-thick) solid var(--color-ink);
+  box-shadow: var(--shadow-print);
+  text-align: center;
+  transform: rotate(-2deg);
+}
+
+.rotate__tape {
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(4deg);
+}
+
+.rotate__phone {
+  width: 120px;
+  height: 120px;
+}
+
+.rotate__device {
+  transform-origin: 60px 60px;
+  animation: rotate-hint 2.4s ease-in-out infinite;
+}
+
+@keyframes rotate-hint {
+  0%, 20%   { transform: rotate(0deg); }
+  50%, 80%  { transform: rotate(-90deg); }
+  100%      { transform: rotate(0deg); }
+}
+
+.rotate__title {
+  margin: var(--space-3) 0 var(--space-1);
+  font-family: var(--font-title);
+  font-size: var(--text-xl);
+  text-shadow: var(--misprint);
+}
+
+.rotate__memo {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: var(--text-xl);
+  color: var(--color-blue);
+}
