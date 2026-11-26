@@ -46,6 +46,8 @@ export interface Stage {
   hint: HintLevel
   tutorial?: string
   boss?: boolean
+  /** 코드 버튼 방식에서 보여줄 버튼 (없으면 곡에 나오는 코드) */
+  buttons?: string[]
   backing: Backing
   sections?: Section[]
   notes: Note[]

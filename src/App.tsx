@@ -1,61 +1,99 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import RotateNotice from './components/RotateNotice'
 import StartScreen from './screens/StartScreen'
-import PlayScreen from './screens/PlayScreen'
 import ResultScreen from './screens/ResultScreen'
 import SyncScreen from './screens/SyncScreen'
+import MapScreen from './screens/MapScreen'
+import StageCard from './screens/StageCard'
 import { useIsPortrait } from './lib/useIsPortrait'
 import { stageById, nextStage } from './data/stages'
-import { saveResult } from './lib/storage'
+import { getState, saveResult, setOnboarded } from './lib/storage'
+import { startAudio } from './audio/engine'
 import type { PlayResult } from './lib/score'
+
+// 플레이 화면은 PixiJS가 커서 따로 불러와요 (첫 화면이 빨리 떠요)
+const PlayScreen = lazy(() => import('./screens/PlayScreen'))
 
 type Screen =
   | { name: 'start' }
+  | { name: 'map'; card?: string | null; justCleared?: string | null }
   | { name: 'play'; stageId: string; speed: number; nonce: number }
-  | { name: 'result'; result: PlayResult; newBest: boolean }
+  | { name: 'result'; result: PlayResult; newBest: boolean; firstClear: boolean }
   | { name: 'sync'; back: Screen }
 
 export default function App() {
   const portrait = useIsPortrait()
-  const [screen, setScreen] = useState<Screen>({ name: 'start' })
+  const [screen, setScreen] = useState<Screen>(() => (getState().onboarded ? { name: 'map' } : { name: 'start' }))
 
-  const play = (stageId: string, speed = 1) => setScreen({ name: 'play', stageId, speed, nonce: Date.now() })
+  /** 버튼을 누른 순간에 오디오를 켜요 (iOS 규칙) */
+  const play = (stageId: string, speed = 1) => {
+    void startAudio()
+    setScreen({ name: 'play', stageId, speed, nonce: Date.now() })
+  }
+
+  const toMap = (justCleared: string | null = null) => {
+    setOnboarded()
+    setScreen({ name: 'map', justCleared })
+  }
 
   let body: React.ReactNode = null
   switch (screen.name) {
     case 'start':
       body = <StartScreen onStart={() => play('1-1')} onSync={() => setScreen({ name: 'sync', back: screen })} />
       break
+    case 'map':
+      body = (
+        <>
+          <MapScreen
+            justCleared={screen.justCleared}
+            onOpen={(id) => setScreen({ ...screen, card: id, justCleared: null })}
+            onSettings={() => setScreen({ name: 'sync', back: { name: 'map' } })}
+          />
+          {screen.card && stageById(screen.card) && (
+            <StageCard stage={stageById(screen.card)!} onClose={() => setScreen({ name: 'map' })} onStart={(speed) => play(screen.card!, speed)} />
+          )}
+        </>
+      )
+      break
     case 'play': {
       const stage = stageById(screen.stageId)!
       body = (
-        <PlayScreen
-          key={screen.nonce}
-          stage={stage}
-          speed={screen.speed}
-          onExit={() => setScreen({ name: 'start' })}
-          onRetry={() => play(screen.stageId, screen.speed)}
-          onFinish={(result) => {
-            const { newBest } = saveResult(result.stageId, result.stars, result.accuracy)
-            setScreen({ name: 'result', result, newBest })
-          }}
-        />
+        <Suspense fallback={<div className="loading">준비 중…</div>}>
+          <PlayScreen
+            key={screen.nonce}
+            stage={stage}
+            speed={screen.speed}
+            onExit={() => toMap()}
+            onRetry={() => play(screen.stageId, screen.speed)}
+            onFinish={(result) => {
+              const { newBest, firstClear } = saveResult(result.stageId, result.stars, result.accuracy)
+              setScreen({ name: 'result', result, newBest, firstClear })
+            }}
+          />
+        </Suspense>
       )
       break
     }
     case 'result': {
       const stage = stageById(screen.result.stageId)!
       const next = nextStage(stage.id)
+      const cleared = (getState().progress[stage.id]?.stars ?? 0) > 0
+      const justCleared = screen.firstClear ? stage.id : null
       body = (
         <ResultScreen
           stage={stage}
           result={screen.result}
           newBest={screen.newBest}
           hasNext={!!next}
-          nextLocked={screen.result.stars === 0}
+          nextLocked={!cleared}
           onRetry={() => play(stage.id, screen.result.speed)}
-          onNext={() => next && play(next.id)}
-          onMap={() => setScreen({ name: 'start' })}
+          onNext={() => {
+            if (!next) return
+            // 보스를 깨면 지도로 가서 새 포스터가 붙는 걸 봐요
+            if (stage.boss && screen.firstClear) toMap(justCleared)
+            else play(next.id)
+          }}
+          onMap={() => toMap(justCleared)}
         />
       )
       break

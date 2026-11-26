@@ -67,6 +67,7 @@ export default function PlayScreen({ stage, speed, onFinish, onExit, onRetry }: 
   modeRef.current = mode
 
   const buttons = useMemo(() => {
+    if (stage.buttons) return stage.buttons.slice(0, 4)
     const ids: string[] = []
     for (const n of stage.notes) if (n.type === 'strum' && !ids.includes(n.chord) && n.chord !== 'open') ids.push(n.chord)
     return ids.slice(0, 4)
