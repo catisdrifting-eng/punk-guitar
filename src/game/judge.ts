@@ -48,6 +48,8 @@ export class Judge {
   maxCombo = 0
   private cursor = 0
   readonly lastTime: number
+  /** 실제 기타 모드: 소리를 분석하는 시간만큼 미스 판정을 늦춰요 */
+  missDelay = 0
 
   constructor(
     stage: Stage,
@@ -107,6 +109,30 @@ export class Judge {
   }
 
   /** 시간 안에 있는 아직 안 친 노트 중 가장 가까운 것 */
+  nearest(t: number, ok: (jn: JNote) => boolean): JNote | null {
+    return this.find(t, ok)
+  }
+
+  /** 실제 기타 모드: 맞는 소리면 시간으로 등급, 틀린 소리면 미스. cap이 있으면 그 등급까지만 */
+  hit(jn: JNote, t: number, right: boolean, why?: string, cap?: 'good') {
+    if (jn.grade) return
+    if (!right) return this.grade(jn, 'miss', t - jn.time, why)
+    let g = this.byTime(t - jn.time)
+    if (cap === 'good' && g === 'perfect') g = 'good'
+    this.grade(jn, g, t - jn.time, cap ? why : undefined)
+  }
+
+  /** 다가오는 노트들 (앞뒤 range초 안) */
+  around(t: number, range: number): JNote[] {
+    const out: JNote[] = []
+    for (let k = this.cursor; k < this.notes.length; k++) {
+      const jn = this.notes[k]
+      if (jn.time - t > range) break
+      if (!jn.grade && jn.end + range >= t) out.push(jn)
+    }
+    return out
+  }
+
   private find(t: number, ok: (jn: JNote) => boolean): JNote | null {
     let best: JNote | null = null
     let bestD = Infinity
@@ -131,13 +157,13 @@ export class Judge {
       if (jn.time - t > GOOD) break
       if (jn.grade) continue
       if (jn.note.type === 'vibrato') {
-        if (t >= jn.end) {
+        if (t >= jn.end + this.missDelay) {
           const g: Grade = jn.heldOk ? ((jn.wiggles ?? 0) >= 2 ? 'perfect' : 'good') : 'miss'
           this.grade(jn, g, 0, g === 'good' ? '흔들기' : undefined)
         }
         continue
       }
-      if (t - jn.time > GOOD) this.grade(jn, 'miss', t - jn.time)
+      if (t - jn.time > GOOD + this.missDelay) this.grade(jn, 'miss', t - jn.time)
     }
   }
 
@@ -162,7 +188,7 @@ export class Judge {
   }
 
   /** 쉼표에 쳤는지 */
-  private checkRest(t: number) {
+  checkRest(t: number) {
     for (const r of this.rests) {
       if (t > r.time + GOOD && t < r.end - GOOD) {
         this.combo = 0

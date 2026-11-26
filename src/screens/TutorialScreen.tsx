@@ -13,6 +13,11 @@ import { uiGuitarInstance } from '../audio/engine'
 import { useStore } from '../lib/storage'
 import { useReducedEffects } from '../lib/useReducedEffects'
 import StampButton from '../components/StampButton'
+import GuitarPanel from '../game/GuitarPanel'
+import { guitarInput } from '../audio/guitarInput'
+import { matchChord } from '../audio/dsp'
+import { midiLabel, sameNote } from '../game/guitarJudge'
+import { midiOf } from '../data/chords'
 import './TutorialScreen.css'
 
 interface Props {
@@ -39,7 +44,11 @@ export default function TutorialScreen({ stage, onDone }: Props) {
   const [step, setStep] = useState(0) // 몇 번째 코드를 보여주는지
   const [phase, setPhase] = useState<'show' | 'try' | 'done'>('show')
   const [progress, setProgress] = useState(0)
-  const seq = useRef<{ i: number; armed: boolean; wiggles: number }>({ i: 0, armed: false, wiggles: 0 })
+  const seq = useRef<{ i: number; armed: boolean; wiggles: number; dev: number }>({ i: 0, armed: false, wiggles: 0, dev: 0 })
+  const guitarMode = settings.inputSource === 'guitar'
+  const [heard, setHeard] = useState<{ label: string; ok: boolean | null; n: number } | null>(null)
+  const phaseRef = useRef(phase)
+  phaseRef.current = phase
 
   const mode: InputMode = tut?.mode ?? (stage.sections ? 'shape' : stage.input)
   const chords = tut?.chords ?? []
@@ -78,6 +87,101 @@ export default function TutorialScreen({ stage, onDone }: Props) {
     timers.push(window.setTimeout(() => setPhase('try'), Math.max(1, chords.length) * per + 400))
     return () => timers.forEach(clearTimeout)
   }, [tut, chords, reduced])
+
+  // 실제 기타로 따라 하기
+  useEffect(() => {
+    if (!guitarMode || !tut) return
+    let n = 0
+    let alive = true
+    const a = tut.action
+    const ok = () => {
+      seq.current.i++
+      setProgress(seq.current.i)
+      const need = a.kind === 'taps' ? a.strings.length : a.kind === 'strum' ? a.dirs.length : 1
+      if (seq.current.i >= need) {
+        setPhase('done')
+        setTimeout(onDone, 1100)
+      }
+    }
+    const start = async () => {
+      if (!guitarInput.running) {
+        try {
+          await guitarInput.start(settings.guitarDevice, settings.guitarChannel)
+          guitarInput.sensitivity = settings.guitarSensitivity
+        } catch {
+          return
+        }
+      }
+      if (!alive) return
+      guitarInput.trackPitch = ['hammer', 'pull', 'slide', 'bend', 'vibrato'].includes(a.kind)
+    }
+    void start()
+    const offO = guitarInput.onOnset((e) => {
+      const label = e.midi !== null ? midiLabel(e.midi) : '?'
+      if (phaseRef.current !== 'try') return setHeard({ label, ok: null, n: ++n })
+      let good: boolean | null = null
+      switch (a.kind) {
+        case 'tap':
+          good = e.midi !== null && sameNote(e.midi, midiOf(a.string, 0))
+          break
+        case 'taps':
+          good = e.midi !== null && sameNote(e.midi, midiOf(a.strings[seq.current.i], 0))
+          break
+        case 'strum': {
+          const id = a.chord ?? 'open'
+          // 비교 후보: 이 스테이지에 나오는 코드들
+          const cands = [...new Set([...(stage.buttons ?? []), ...stage.notes.flatMap((x) => (x.type === 'strum' ? [x.chord] : []))])]
+          const m = matchChord(e.chroma, id, cands)
+          good = m.ok
+          setHeard({ label: m.heard ? CHORDS[m.heard]?.name ?? '?' : '?', ok: good, n: ++n })
+          if (good) ok()
+          return
+        }
+        case 'fret':
+          good = e.midi !== null && sameNote(e.midi, midiOf(a.string, a.fret))
+          break
+        case 'hammer':
+        case 'slide':
+          seq.current.armed = e.midi !== null && sameNote(e.midi, midiOf(a.string, a.kind === 'hammer' ? 0 : a.fret))
+          break
+        case 'pull':
+        case 'bend':
+        case 'vibrato':
+          seq.current.armed = e.midi !== null && sameNote(e.midi, midiOf(a.string, a.fret))
+          break
+      }
+      setHeard({ label, ok: good, n: ++n })
+      if (good) ok()
+    })
+    const offP = guitarInput.onPitch((f) => {
+      if (phaseRef.current !== 'try' || !seq.current.armed || f.midi === null) return
+      let good = false
+      if (a.kind === 'hammer') good = sameNote(f.midi, midiOf(a.string, a.fret))
+      if (a.kind === 'pull') good = sameNote(f.midi, midiOf(a.string, 0))
+      if (a.kind === 'slide') good = sameNote(f.midi, midiOf(a.string, a.toFret))
+      if (a.kind === 'bend') good = f.midi >= midiOf(a.string, a.fret) + 1.2
+      if (a.kind === 'vibrato') {
+        const dev = f.midi - midiOf(a.string, a.fret)
+        if (Math.abs(dev) < 0.8 && Math.abs(dev) > 0.06) {
+          if (seq.current.dev && Math.sign(dev) !== Math.sign(seq.current.dev)) seq.current.wiggles++
+          seq.current.dev = dev
+        }
+        good = seq.current.wiggles >= 2
+      }
+      if (good) {
+        seq.current.armed = false
+        setHeard({ label: midiLabel(f.midi), ok: true, n: ++n })
+        ok()
+      }
+    })
+    return () => {
+      alive = false
+      offO()
+      offP()
+      guitarInput.trackPitch = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guitarMode, tut])
 
   useEffect(() => {
     if (!tut) onDone()
@@ -283,6 +387,9 @@ export default function TutorialScreen({ stage, onDone }: Props) {
       </section>
 
       <section className="tut__pad">
+        {guitarMode ? (
+          <GuitarPanel hint={hint} heard={heard} nextText={tut.memo} memo="진짜 기타로 쳐 보세요" />
+        ) : (
         <InputPad
           ref={padRef}
           mode={mode}
@@ -296,6 +403,7 @@ export default function TutorialScreen({ stage, onDone }: Props) {
           reduced={reduced}
           onInput={onInput}
         />
+        )}
       </section>
     </main>
   )

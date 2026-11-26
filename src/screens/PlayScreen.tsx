@@ -18,6 +18,9 @@ import { buzz } from '../lib/vibrate'
 import { useIsPortrait } from '../lib/useIsPortrait'
 import { useReducedEffects } from '../lib/useReducedEffects'
 import StampButton from '../components/StampButton'
+import GuitarPanel, { describeNote } from '../game/GuitarPanel'
+import { GuitarJudge } from '../game/guitarJudge'
+import { guitarInput } from '../audio/guitarInput'
 import './PlayScreen.css'
 
 interface Props {
@@ -45,6 +48,7 @@ interface Run {
   countBeat: number
   finished: boolean
   sectionIdx: number
+  gj: GuitarJudge | null
 }
 
 export default function PlayScreen({ stage, speed, onFinish, onExit, onRetry }: Props) {
@@ -63,6 +67,11 @@ export default function PlayScreen({ stage, speed, onFinish, onExit, onRetry }: 
   const [mode, setMode] = useState<InputMode>(stage.sections?.[0]?.input ?? stage.input)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // 실제 기타 모드
+  const [guitarMode, setGuitarMode] = useState(settings.inputSource === 'guitar')
+  const [heard, setHeard] = useState<{ label: string; ok: boolean | null; n: number } | null>(null)
+  const [nextText, setNextText] = useState<string | undefined>(undefined)
+  const [guitarMsg, setGuitarMsg] = useState<string | null>(null)
   const modeRef = useRef(mode)
   modeRef.current = mode
 
@@ -93,8 +102,11 @@ export default function PlayScreen({ stage, speed, onFinish, onExit, onRetry }: 
     const dt = Math.min(0.05, (now - r.lastFrame) / 1000)
     r.lastFrame = now
     const t = r.clock.now() - r.t0 - r.sync
-    const held = padRef.current?.held() ?? { frets: new Map(), chord: null }
-    r.judge.vibratoTrack(held, t, null)
+    if (r.gj) r.gj.frame(t)
+    else {
+      const held = padRef.current?.held() ?? { frets: new Map(), chord: null }
+      r.judge.vibratoTrack(held, t, null)
+    }
     r.judge.update(t)
     r.renderer.frame(t, dt)
 
@@ -125,6 +137,7 @@ export default function PlayScreen({ stage, speed, onFinish, onExit, onRetry }: 
       if (!up) setHint(null)
       else {
         const n = up.note
+        setNextText(n.type === 'strum' || n.type === 'rest' ? undefined : describeNote(n))
         if (n.type === 'strum') setHint({ level: stage.hint, chord: n.chord, spots: chordSpots(n.chord) })
         else if ('fret' in n && n.fret > 0) setHint({ level: stage.hint, spots: [{ string: n.string, fret: n.type === 'slide' ? n.toFret : n.fret }] })
         else setHint({ level: stage.hint })
@@ -163,6 +176,20 @@ export default function PlayScreen({ stage, speed, onFinish, onExit, onRetry }: 
       try {
         await startAudio()
         setMasterVolume(getState().settings.volume)
+        // 실제 기타: 연결이 안 돼 있으면 저장된 장치로 다시 연결해요. 안 되면 화면 입력으로 해요.
+        let useGuitar = getState().settings.inputSource === 'guitar'
+        if (useGuitar && !guitarInput.running) {
+          try {
+            const gs = getState().settings
+            await guitarInput.start(gs.guitarDevice, gs.guitarChannel)
+            guitarInput.sensitivity = gs.guitarSensitivity
+            guitarInput.setMonitor(gs.guitarMonitor)
+          } catch {
+            useGuitar = false
+            setGuitarMsg('기타 입력을 열지 못해서 화면으로 쳐요')
+          }
+        }
+        setGuitarMode(useGuitar)
         const spb = 60 / (stage.bpm * speed)
         const guitar = new Guitar(undefined, stage.world === 3 || stage.world === 4 ? 0.35 : 0.55)
         const band = new Band()
@@ -194,6 +221,14 @@ export default function PlayScreen({ stage, speed, onFinish, onExit, onRetry }: 
         const events = buildBacking(stage)
         const scheduler = new Scheduler(events, band, t0, spb)
         scheduler.start()
+        let heardN = 0
+        const gj = useGuitar
+          ? new GuitarJudge(judge, stage, {
+              t0,
+              offset: getState().guitarOffsetMs / 1000,
+              onHear: (label, ok) => setHeard({ label, ok, n: ++heardN }),
+            })
+          : null
         localRun = {
           guitar,
           band,
@@ -211,10 +246,15 @@ export default function PlayScreen({ stage, speed, onFinish, onExit, onRetry }: 
           countBeat: -99,
           finished: false,
           sectionIdx: 0,
+          gj,
         }
         run.current = localRun
         // 자동 테스트용 (주소에 ?debug 가 있을 때만)
-        if (location.search.includes('debug')) (window as unknown as { __pgRun: unknown }).__pgRun = Object.assign(localRun, { __win: win })
+        if (location.search.includes('debug')) {
+          const w = window as unknown as { __pgRun: unknown; __pgGuitar: unknown }
+          w.__pgRun = Object.assign(localRun, { __win: win })
+          w.__pgGuitar = guitarInput
+        }
         setReady(true)
         keepAwake()
         localRun.raf = requestAnimationFrame(frame)
@@ -230,6 +270,7 @@ export default function PlayScreen({ stage, speed, onFinish, onExit, onRetry }: 
         r.finished = true
         cancelAnimationFrame(r.raf)
         r.scheduler.stop()
+        r.gj?.dispose()
         r.guitar.out.gain.rampTo(0, 0.1)
         r.band.out.gain.rampTo(0, 0.1)
         setTimeout(() => {
@@ -311,10 +352,10 @@ export default function PlayScreen({ stage, speed, onFinish, onExit, onRetry }: 
           const wanted = r.judge.wantedStrings(t)
           const s = e.candidates.find((c) => wanted.includes(c)) ?? e.candidates[0]
           const fret = m === 'button' ? Math.max(0, CHORDS[held.chord ?? '']?.frets[idx(s)] ?? 0) : held.frets.get(s) ?? 0
+          r.judge.pick(s, fret, t)
           r.guitar.pick(s, fret, now)
           r.renderer.twang([s])
           padRef.current?.twang([s])
-          r.judge.pick(s, fret, t)
           break
         }
         case 'strum': {
@@ -327,12 +368,12 @@ export default function PlayScreen({ stage, speed, onFinish, onExit, onRetry }: 
             const c = detectChord(held.frets)
             if (c) frets = c.frets
           }
+          const jn = r.judge.strum(e.dir, e.bridge, held, m, t)
+          r.strums.set(e.id, jn)
           r.guitar.strum(frets, e.dir, now, { mute: e.bridge })
           const played = [1, 2, 3, 4, 5, 6].filter((s) => frets[idx(s)] >= 0)
           r.renderer.twang(played)
           padRef.current?.twang(played)
-          const jn = r.judge.strum(e.dir, e.bridge, held, m, t)
-          r.strums.set(e.id, jn)
           break
         }
         case 'strumEnd': {
@@ -416,6 +457,9 @@ export default function PlayScreen({ stage, speed, onFinish, onExit, onRetry }: 
       </div>
 
       <div className="play__input">
+        {guitarMode ? (
+          <GuitarPanel hint={hint} nextText={nextText} heard={heard} memo={guitarMsg ?? undefined} />
+        ) : (
         <InputPad
           ref={padRef}
           mode={mode}
@@ -429,6 +473,8 @@ export default function PlayScreen({ stage, speed, onFinish, onExit, onRetry }: 
           reduced={reduced}
           onInput={onInput}
         />
+        )}
+        {guitarMsg && !guitarMode && <div className="play__toast">{guitarMsg}</div>}
       </div>
 
       {paused && (

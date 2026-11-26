@@ -10,6 +10,15 @@ export interface Settings {
   effects: 'full' | 'reduced'
   volume: number
   vibration: boolean
+  /** screen: 화면 터치로, guitar: 실제 기타 소리로 판정 */
+  inputSource: 'screen' | 'guitar'
+  guitarDevice: string | null
+  /** 오디오 인터페이스 입력 채널 (0 = 1번, 1 = 2번) */
+  guitarChannel: number
+  /** 어택 감도 0~1 */
+  guitarSensitivity: number
+  /** 내 기타 소리를 폰 스피커/이어폰으로 듣기 */
+  guitarMonitor: boolean
 }
 
 export interface StageRecord {
@@ -29,6 +38,11 @@ export const defaultSettings: Settings = {
   effects: 'full',
   volume: 0.8,
   vibration: true,
+  inputSource: 'screen',
+  guitarDevice: null,
+  guitarChannel: 0,
+  guitarSensitivity: 0.5,
+  guitarMonitor: false,
 }
 
 function read<T>(key: string, fallback: T): T {
@@ -53,6 +67,8 @@ interface State {
   settings: Settings
   progress: Record<string, StageRecord>
   syncOffsetMs: number
+  /** 기타 소리가 들어오기까지 걸리는 시간 (기타 지연 맞추기 값) */
+  guitarOffsetMs: number
   onboarded: boolean
   streak: Streak
 }
@@ -61,6 +77,7 @@ let state: State = {
   settings: { ...defaultSettings, ...read<Partial<Settings>>('settings', {}) },
   progress: read<Record<string, StageRecord>>('progress', {}),
   syncOffsetMs: read<number>('syncOffsetMs', 0),
+  guitarOffsetMs: read<number>('guitarOffsetMs', 0),
   onboarded: read<boolean>('onboarded', false),
   streak: read<Streak>('streak', { last: '', days: 0 }),
 }
@@ -101,6 +118,12 @@ export function updateSettings(patch: Partial<Settings>) {
 export function setSyncOffset(ms: number) {
   state = { ...state, syncOffsetMs: ms }
   write('syncOffsetMs', ms)
+  emit()
+}
+
+export function setGuitarOffset(ms: number) {
+  state = { ...state, guitarOffsetMs: ms }
+  write('guitarOffsetMs', ms)
   emit()
 }
 

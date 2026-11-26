@@ -8,11 +8,12 @@ import './SettingsScreen.css'
 interface Props {
   onBack: () => void
   onSync: () => void
+  onGuitar: () => void
 }
 
 const canVibrate = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'
 
-export default function SettingsScreen({ onBack, onSync }: Props) {
+export default function SettingsScreen({ onBack, onSync, onGuitar }: Props) {
   const s = useStore((st) => st.settings)
   const sync = useStore((st) => st.syncOffsetMs)
   const [resetStep, setResetStep] = useState(0)
@@ -35,6 +36,17 @@ export default function SettingsScreen({ onBack, onSync }: Props) {
         <h1 className="settings__title">설정</h1>
       </header>
       <div className="settings__grid">
+        <section className="settings__item settings__item--guitar">
+          <h2>실제 기타</h2>
+          <div className="settings__row">
+            <StampButton tone="pink" onClick={onGuitar}>
+              기타 연결
+            </StampButton>
+            <b>{s.inputSource === 'guitar' ? '켜짐' : '꺼짐 (화면 터치)'}</b>
+          </div>
+          <p>오디오 인터페이스로 일렉기타를 연결해서, 진짜 기타 소리로 판정해요</p>
+        </section>
+
         <section className="settings__item">
           <h2>소리 크기</h2>
           <div className="settings__row">

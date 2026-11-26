@@ -9,6 +9,7 @@ import TutorialScreen from './screens/TutorialScreen'
 import CodexScreen from './screens/CodexScreen'
 import SettingsScreen from './screens/SettingsScreen'
 import BossIntro from './screens/BossIntro'
+import GuitarSetupScreen from './screens/GuitarSetupScreen'
 import { TUTORIALS } from './data/tutorials'
 import { useIsPortrait } from './lib/useIsPortrait'
 import { stageById, nextStage } from './data/stages'
@@ -26,6 +27,7 @@ type Screen =
   | { name: 'tutorial'; stageId: string; speed: number }
   | { name: 'codex' }
   | { name: 'settings' }
+  | { name: 'guitar' }
   | { name: 'boss'; stageId: string; speed: number }
   | { name: 'result'; result: PlayResult; newBest: boolean; firstClear: boolean }
   | { name: 'sync'; back: Screen }
@@ -146,7 +148,16 @@ export default function App() {
       break
     }
     case 'settings':
-      body = <SettingsScreen onBack={() => setScreen({ name: 'map' })} onSync={() => setScreen({ name: 'sync', back: { name: 'settings' } })} />
+      body = (
+        <SettingsScreen
+          onBack={() => setScreen({ name: 'map' })}
+          onSync={() => setScreen({ name: 'sync', back: { name: 'settings' } })}
+          onGuitar={() => setScreen({ name: 'guitar' })}
+        />
+      )
+      break
+    case 'guitar':
+      body = <GuitarSetupScreen onBack={() => setScreen({ name: 'settings' })} />
       break
     case 'codex':
       body = <CodexScreen onBack={() => setScreen({ name: 'map' })} />

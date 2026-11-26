@@ -51,6 +51,14 @@ export class Guitar {
   private dist: Tone.Distortion
   private cab: Tone.Filter
   private current: number[] = [0, 0, 0, 0, 0, 0] // 줄마다 지금 midi
+  private last: number[] = [0, 0, 0, 0, 0, 0] // 줄마다 마지막으로 예약한 시각 (빠르게 쓸 때 순서가 꼬이지 않게)
+
+  /** 같은 줄의 예약 시각은 항상 앞으로만 가야 해요 (Tone.js 규칙) */
+  private at(i: number, time: number): number {
+    const t = Math.max(time, Tone.immediate(), this.last[i] + 0.002)
+    this.last[i] = t
+    return t
+  }
 
   constructor(destination: Tone.InputNode = Tone.getDestination(), drive = 0.55) {
     this.out = new Tone.Gain(Tone.dbToGain(-9))
@@ -85,7 +93,11 @@ export class Guitar {
       v.filterEnvelope.octaves = 3.6
     }
     const dur = opts.dur ?? (opts.mute ? 0.12 : 1.2)
-    v.triggerAttackRelease(freq(midi), dur, Math.max(time, Tone.immediate()), opts.velocity ?? 0.9)
+    try {
+      v.triggerAttackRelease(freq(midi), dur, this.at(6 - string, time), opts.velocity ?? 0.9)
+    } catch {
+      /* 소리 하나 못 내도 게임은 계속 */
+    }
   }
 
   /** frets: 6번→1번 줄, -1은 안 치는 줄 */
@@ -107,7 +119,7 @@ export class Guitar {
     const v = this.voices[6 - string]
     const midi = midiOf(string, fret)
     this.current[6 - string] = midi
-    const t = Math.max(time, Tone.immediate())
+    const t = this.at(6 - string, time)
     if (glide > 0) {
       v.frequency.cancelScheduledValues(t)
       v.frequency.setValueAtTime(v.frequency.value, t)
@@ -121,7 +133,7 @@ export class Guitar {
   /** 벤딩: 반음 몇 개만큼 올렸다가 유지 */
   bend(string: number, semitones: number, time: number) {
     const v = this.voices[6 - string]
-    const t = Math.max(time, Tone.immediate())
+    const t = this.at(6 - string, time)
     v.frequency.cancelScheduledValues(t)
     v.frequency.setValueAtTime(v.frequency.value, t)
     v.frequency.exponentialRampToValueAtTime(freq(this.current[6 - string] + semitones), t + 0.14)
@@ -131,7 +143,7 @@ export class Guitar {
   wiggle(string: number, time: number) {
     const v = this.voices[6 - string]
     const base = freq(this.current[6 - string])
-    const t = Math.max(time, Tone.immediate())
+    const t = this.at(6 - string, time)
     v.frequency.cancelScheduledValues(t)
     v.frequency.setValueAtTime(base, t)
     v.frequency.linearRampToValueAtTime(base * 1.02, t + 0.06)
@@ -140,7 +152,7 @@ export class Guitar {
 
   /** 줄을 손으로 막아서 소리 끄기 */
   stop(string: number, time: number) {
-    this.voices[6 - string].triggerRelease(Math.max(time, Tone.immediate()))
+    this.voices[6 - string].triggerRelease(this.at(6 - string, time))
   }
 
   dispose() {
