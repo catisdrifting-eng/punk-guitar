@@ -10,8 +10,11 @@
     "preview": "vite preview --host"
   },
   "dependencies": {
+    "motion": "^12.43.0",
+    "pixi.js": "^8.23.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tone": "^15.1.22"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",

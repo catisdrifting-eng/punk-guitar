@@ -1,0 +1,223 @@
+{
+  "id": "1-1",
+  "world": 1,
+  "title": "6번 줄 튕기기",
+  "learn": "제일 굵은 줄을 한 박에 한 번 쳐요",
+  "bpm": 60,
+  "input": "tap",
+  "hint": "full",
+  "tutorial": "string-6",
+  "backing": {
+    "style": "half",
+    "bars": 10,
+    "roots": [
+      "E"
+    ]
+  },
+  "notes": [
+    {
+      "beat": 4,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 5,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 6,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 7,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 8,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 9,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 10,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 11,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 12,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 13,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 14,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 15,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 16,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 17,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 18,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 19,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 20,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 21,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 22,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 23,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 24,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 25,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 26,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 27,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 28,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 29,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 30,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 31,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 32,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 33,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 34,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 35,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 36,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    },
+    {
+      "beat": 37,
+      "type": "pick",
+      "string": 6,
+      "fret": 0
+    }
+  ]
+}

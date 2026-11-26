@@ -1,0 +1,96 @@
+.sync {
+  position: relative;
+  height: 100%;
+  display: flex;
+  gap: var(--space-5);
+  padding: calc(var(--space-4) + var(--safe-top)) calc(var(--space-5) + var(--safe-right)) calc(var(--space-4) + var(--safe-bottom)) calc(var(--space-5) + var(--safe-left));
+  background: var(--color-paper);
+}
+.sync__info {
+  flex: 0 0 40%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+}
+.sync__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: var(--text-2xl);
+  text-shadow: var(--misprint);
+}
+.sync__memo {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: var(--text-xl);
+  line-height: 1.1;
+}
+.sync__small {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.sync__buttons {
+  display: flex;
+  gap: var(--space-3);
+}
+.sync__pad {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  background-color: var(--color-yellow);
+  background-image: var(--texture-halftone);
+  background-size: var(--texture-halftone-size);
+  border: var(--line-thick) solid var(--color-ink);
+  box-shadow: var(--shadow-print);
+  touch-action: none;
+}
+.sync__pad.is-run:active {
+  background-color: var(--color-pink);
+}
+.sync__dots {
+  display: flex;
+  gap: var(--space-3);
+}
+.sync__dots span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: var(--line-thick) solid var(--color-ink);
+  background: var(--color-paper);
+}
+.sync__dots span.is-on {
+  background: var(--color-ink);
+}
+.sync__count {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--text-xl);
+}
+.sync__done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+.sync__done p {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: var(--text-xl);
+}
+.sync__stamp {
+  padding: var(--space-1) var(--space-4);
+  border: var(--line-thick) solid var(--color-pink);
+  color: var(--color-pink);
+  font-family: var(--font-num);
+  font-size: var(--text-2xl);
+  transform: rotate(-6deg);
+  background: var(--color-paper);
+}

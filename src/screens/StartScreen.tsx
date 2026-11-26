@@ -1,14 +1,18 @@
 import { useState } from 'react'
 import CutoutTitle from '../components/CutoutTitle'
 import StampButton from '../components/StampButton'
-import { unlockAudio } from '../audio/unlock'
+import { startAudio, uiGuitarInstance } from '../audio/engine'
 import { loadSettings, saveSettings, type Hand } from '../lib/storage'
 import './StartScreen.css'
 
+interface Props {
+  onStart: () => void
+  onSync?: () => void
+}
+
 /** 첫 실행 화면 (PLAN.md 4-1): 어느 손으로 치는지 묻고, '시작'에서 오디오를 켜요. */
-export default function StartScreen() {
+export default function StartScreen({ onStart, onSync }: Props) {
   const [hand, setHand] = useState<Hand>(() => loadSettings().hand)
-  const [started, setStarted] = useState(false)
   const [soundOn, setSoundOn] = useState(true)
 
   const pickHand = (h: Hand) => {
@@ -18,9 +22,11 @@ export default function StartScreen() {
 
   const start = async () => {
     saveSettings({ ...loadSettings(), hand })
-    const ok = await unlockAudio()
+    const ok = await startAudio()
     setSoundOn(ok)
-    setStarted(true)
+    if (!ok) return
+    uiGuitarInstance().pick(6, 0, 0, { mute: true, dur: 0.1 })
+    onStart()
   }
 
   return (
@@ -55,32 +61,24 @@ export default function StartScreen() {
         <span className="tape start__tape start__tape--a" aria-hidden="true" />
         <span className="tape start__tape start__tape--b" aria-hidden="true" />
 
-        {!started ? (
-          <>
-            <h2 className="start__question">어느 손으로 쳐요?</h2>
-            <p className="start__hint">줄을 치는 손이에요</p>
-            <div className="start__hands" role="group" aria-label="치는 손">
-              <StampButton selected={hand === 'right'} onClick={() => pickHand('right')}>
-                오른손
-              </StampButton>
-              <StampButton selected={hand === 'left'} onClick={() => pickHand('left')}>
-                왼손
-              </StampButton>
-            </div>
-            <StampButton tone="pink" size="lg" className="start__go" onClick={start}>
-              시작
-            </StampButton>
-            <p className="start__small">소리가 나요. 볼륨을 켜 주세요</p>
-          </>
-        ) : (
-          <div className="start__ready">
-            <span className="start__stamp">준비 완료!</span>
-            <p className="start__memo start__memo--small">
-              {soundOn ? '소리가 들렸으면 성공이에요' : '소리가 안 켜졌어요. 무음 모드를 꺼 주세요'}
-            </p>
-            <p className="start__hint">첫 스테이지는 곧 열려요</p>
-            <StampButton onClick={() => setStarted(false)}>돌아가기</StampButton>
-          </div>
+        <h2 className="start__question">어느 손으로 쳐요?</h2>
+        <p className="start__hint">줄을 치는 손이에요</p>
+        <div className="start__hands" role="group" aria-label="치는 손">
+          <StampButton selected={hand === 'right'} onClick={() => pickHand('right')}>
+            오른손
+          </StampButton>
+          <StampButton selected={hand === 'left'} onClick={() => pickHand('left')}>
+            왼손
+          </StampButton>
+        </div>
+        <StampButton tone="pink" size="lg" className="start__go" onClick={start}>
+          시작
+        </StampButton>
+        <p className="start__small">{soundOn ? '소리가 나요. 볼륨을 켜 주세요' : '소리가 안 켜졌어요. 무음 모드를 끄고 다시 눌러 주세요'}</p>
+        {onSync && (
+          <button className="start__link" onClick={onSync}>
+            블루투스 이어폰이면: 싱크 맞추기
+          </button>
         )}
       </section>
     </main>
