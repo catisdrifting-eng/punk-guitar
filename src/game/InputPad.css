@@ -271,3 +271,8 @@
   pointer-events: none;
   white-space: nowrap;
 }
+.chordbtn__name small {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}

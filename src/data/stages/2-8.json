@@ -9,7 +9,7 @@
   "tutorial": "shape-grab",
   "backing": {
     "style": "punk-basic",
-    "bars": 11
+    "bars": 20
   },
   "notes": [
     {"beat":4,"type":"strum","chord":"E5","dir":"down"},
@@ -46,6 +46,41 @@
     {"beat":34,"type":"strum","chord":"A5","dir":"down"},
     {"beat":34.5,"type":"strum","chord":"A5","dir":"down"},
     {"beat":35,"type":"strum","chord":"A5","dir":"down"},
-    {"beat":36,"type":"strum","chord":"E5","dir":"down"}
+    {"beat":36,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":40,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":41,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":42,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":43,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":44,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":45,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":46,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":47,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":48,"type":"strum","chord":"A5","dir":"down"},
+    {"beat":49,"type":"strum","chord":"A5","dir":"down"},
+    {"beat":50,"type":"strum","chord":"A5","dir":"down"},
+    {"beat":51,"type":"strum","chord":"A5","dir":"down"},
+    {"beat":52,"type":"strum","chord":"A5","dir":"down"},
+    {"beat":53,"type":"strum","chord":"A5","dir":"down"},
+    {"beat":54,"type":"strum","chord":"A5","dir":"down"},
+    {"beat":55,"type":"strum","chord":"A5","dir":"down"},
+    {"beat":56,"type":"strum","chord":"G5","dir":"down"},
+    {"beat":57,"type":"strum","chord":"G5","dir":"down"},
+    {"beat":58,"type":"strum","chord":"G5","dir":"down"},
+    {"beat":59,"type":"strum","chord":"G5","dir":"down"},
+    {"beat":60,"type":"strum","chord":"G5","dir":"down"},
+    {"beat":61,"type":"strum","chord":"G5","dir":"down"},
+    {"beat":62,"type":"strum","chord":"G5","dir":"down"},
+    {"beat":63,"type":"strum","chord":"G5","dir":"down"},
+    {"beat":64,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":65,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":66,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":66.5,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":67,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":68,"type":"strum","chord":"A5","dir":"down"},
+    {"beat":69,"type":"strum","chord":"A5","dir":"down"},
+    {"beat":70,"type":"strum","chord":"A5","dir":"down"},
+    {"beat":70.5,"type":"strum","chord":"A5","dir":"down"},
+    {"beat":71,"type":"strum","chord":"A5","dir":"down"},
+    {"beat":72,"type":"strum","chord":"E5","dir":"down"}
   ]
 }

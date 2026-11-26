@@ -214,7 +214,7 @@ export default function PlayScreen({ stage, speed, onFinish, onExit, onRetry }: 
         }
         run.current = localRun
         // 자동 테스트용 (주소에 ?debug 가 있을 때만)
-        if (location.search.includes('debug')) (window as unknown as { __pgRun: Run }).__pgRun = localRun
+        if (location.search.includes('debug')) (window as unknown as { __pgRun: unknown }).__pgRun = Object.assign(localRun, { __win: win })
         setReady(true)
         keepAwake()
         localRun.raf = requestAnimationFrame(frame)

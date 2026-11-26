@@ -1,0 +1,48 @@
+{
+  "id": "3-1",
+  "world": 3,
+  "title": "Em",
+  "learn": "손가락 2개로 잡고 6줄을 다 쓸어요",
+  "bpm": 70,
+  "input": "button",
+  "hint": "full",
+  "tutorial": "chord-Em",
+  "buttons": [
+    "Em"
+  ],
+  "backing": {
+    "style": "half",
+    "bars": 10
+  },
+  "notes": [
+    {"beat":4,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":6,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":8,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":9,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":10,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":11,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":12,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":13,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":14,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":15,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":16,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":17,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":18,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":19,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":20,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":21,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":22,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":23,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":23.5,"type":"strum","chord":"Em","dir":"up"},
+    {"beat":24,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":25,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":26,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":27,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":27.5,"type":"strum","chord":"Em","dir":"up"},
+    {"beat":28,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":29,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":30,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":31,"type":"strum","chord":"Em","dir":"down"},
+    {"beat":32,"type":"strum","chord":"Em","dir":"down"}
+  ]
+}

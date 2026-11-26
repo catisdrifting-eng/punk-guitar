@@ -7,6 +7,8 @@ import MapScreen from './screens/MapScreen'
 import StageCard from './screens/StageCard'
 import TutorialScreen from './screens/TutorialScreen'
 import CodexScreen from './screens/CodexScreen'
+import SettingsScreen from './screens/SettingsScreen'
+import BossIntro from './screens/BossIntro'
 import { TUTORIALS } from './data/tutorials'
 import { useIsPortrait } from './lib/useIsPortrait'
 import { stageById, nextStage } from './data/stages'
@@ -23,12 +25,23 @@ type Screen =
   | { name: 'play'; stageId: string; speed: number; nonce: number }
   | { name: 'tutorial'; stageId: string; speed: number }
   | { name: 'codex' }
+  | { name: 'settings' }
+  | { name: 'boss'; stageId: string; speed: number }
   | { name: 'result'; result: PlayResult; newBest: boolean; firstClear: boolean }
   | { name: 'sync'; back: Screen }
 
 export default function App() {
   const portrait = useIsPortrait()
-  const [screen, setScreen] = useState<Screen>(() => (getState().onboarded ? { name: 'map' } : { name: 'start' }))
+  const [screen, setScreen] = useState<Screen>(() => {
+    // 자동 테스트용: ?debug&stage=2-8 이면 그 스테이지를 바로 시작
+    const q = new URLSearchParams(location.search)
+    const direct = q.has('debug') ? q.get('stage') : null
+    if (direct && stageById(direct)) return { name: 'play', stageId: direct, speed: 1, nonce: 1 }
+    // 확인용: ?stage=6-3 이면 월드맵에서 그 스테이지 카드를 열어요 ('시작'을 눌러야 iOS 소리가 켜져요)
+    const card = q.get('stage')
+    if (card && stageById(card)) return { name: 'map', card }
+    return getState().onboarded ? { name: 'map' } : { name: 'start' }
+  })
 
   /** 버튼을 누른 순간에 오디오를 켜요 (iOS 규칙) */
   const play = (stageId: string, speed = 1) => {
@@ -43,6 +56,9 @@ export default function App() {
     if (st?.tutorial && TUTORIALS[st.tutorial] && (!cleared || forceTutorial)) {
       void startAudio()
       setScreen({ name: 'tutorial', stageId, speed })
+    } else if (st?.boss || st?.id === 'E-1') {
+      void startAudio()
+      setScreen({ name: 'boss', stageId, speed })
     } else play(stageId, speed)
   }
 
@@ -63,7 +79,7 @@ export default function App() {
             justCleared={screen.justCleared}
             onOpen={(id) => setScreen({ ...screen, card: id, justCleared: null })}
             onCodex={() => setScreen({ name: 'codex' })}
-            onSettings={() => setScreen({ name: 'sync', back: { name: 'map' } })}
+            onSettings={() => setScreen({ name: 'settings' })}
           />
           {screen.card && stageById(screen.card) && (
             <StageCard
@@ -124,6 +140,14 @@ export default function App() {
       body = <TutorialScreen key={st.id} stage={st} onDone={() => play(st.id, screen.speed)} />
       break
     }
+    case 'boss': {
+      const st = stageById(screen.stageId)!
+      body = <BossIntro stage={st} onDone={() => play(st.id, screen.speed)} />
+      break
+    }
+    case 'settings':
+      body = <SettingsScreen onBack={() => setScreen({ name: 'map' })} onSync={() => setScreen({ name: 'sync', back: { name: 'settings' } })} />
+      break
     case 'codex':
       body = <CodexScreen onBack={() => setScreen({ name: 'map' })} />
       break

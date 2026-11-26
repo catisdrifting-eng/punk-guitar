@@ -336,14 +336,16 @@ const InputPad = forwardRef<PadHandle, Props>(function InputPad(
     }
   }
 
-  // 모드가 바뀌면 누르던 손을 다 뗀 걸로 해요 (엔딩 곡에서 구간이 바뀔 때)
+  // 왼손 영역 모양이 바뀌면(버튼 ↔ 지판) 누르던 손을 다 뗀 걸로 해요.
+  // 모양 잡기와 지판 탭은 같은 지판이라 그대로 둬요 (엔딩 곡에서 구간이 바뀔 때)
+  const leftKind = mode === 'button' ? 'button' : mode === 'tap' ? 'tap' : 'board'
   useEffect(() => {
     frets.current.clear()
     buttonsHeld.current.clear()
     chordRef.current = null
     setPressed([])
     setPressedBtn(null)
-  }, [mode])
+  }, [leftKind])
 
   const rows = [0, 1, 2, 3, 4, 5]
   const hintSpots = hint && hint.level !== 'name' && (mode === 'shape' || mode === 'fret') ? hint.spots ?? [] : []
@@ -419,7 +421,10 @@ const InputPad = forwardRef<PadHandle, Props>(function InputPad(
                   data-chord={id}
                   className={`chordbtn ${pressedBtn === id ? 'is-down' : ''} ${next ? (hint?.level === 'faded' ? 'is-next-faded' : 'is-next') : ''}`}
                 >
-                  <span className="chordbtn__name">{c?.name ?? id}</span>
+                  <span className="chordbtn__name">
+                    {c?.name ?? id}
+                    {id === 'A5h' && <small> 5프렛</small>}
+                  </span>
                   {c && c.id !== 'open' && hint?.level !== 'name' && (
                     <ChordDiagram chord={c} className={`chordbtn__diagram ${hint?.level === 'faded' ? 'is-faded' : ''}`} />
                   )}

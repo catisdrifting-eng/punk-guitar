@@ -1,0 +1,48 @@
+{
+  "id": "5-1",
+  "world": 5,
+  "title": "프렛 누르기",
+  "learn": "6번 줄 0·1·3프렛 (미·파·솔). 타브 악보 읽는 법도 배워요",
+  "bpm": 70,
+  "input": "fret",
+  "hint": "full",
+  "tutorial": "fret-press",
+  "backing": {
+    "style": "punk-basic",
+    "bars": 10,
+    "roots": [
+      "E"
+    ]
+  },
+  "notes": [
+    {"beat":4,"type":"pick","string":6,"fret":0},
+    {"beat":5,"type":"pick","string":6,"fret":0},
+    {"beat":6,"type":"pick","string":6,"fret":3},
+    {"beat":7,"type":"pick","string":6,"fret":3},
+    {"beat":8,"type":"pick","string":6,"fret":0},
+    {"beat":9,"type":"pick","string":6,"fret":0},
+    {"beat":10,"type":"pick","string":6,"fret":1},
+    {"beat":11,"type":"pick","string":6,"fret":1},
+    {"beat":12,"type":"pick","string":6,"fret":0},
+    {"beat":13,"type":"pick","string":6,"fret":1},
+    {"beat":14,"type":"pick","string":6,"fret":3},
+    {"beat":15,"type":"pick","string":6,"fret":1},
+    {"beat":16,"type":"pick","string":6,"fret":0},
+    {"beat":17,"type":"pick","string":6,"fret":3},
+    {"beat":18,"type":"pick","string":6,"fret":1},
+    {"beat":19,"type":"pick","string":6,"fret":0},
+    {"beat":20,"type":"pick","string":6,"fret":3},
+    {"beat":21,"type":"pick","string":6,"fret":3},
+    {"beat":22,"type":"pick","string":6,"fret":1},
+    {"beat":23,"type":"pick","string":6,"fret":0},
+    {"beat":24,"type":"pick","string":6,"fret":0},
+    {"beat":25,"type":"pick","string":6,"fret":1},
+    {"beat":26,"type":"pick","string":6,"fret":3},
+    {"beat":27,"type":"pick","string":6,"fret":3},
+    {"beat":28,"type":"pick","string":6,"fret":1},
+    {"beat":29,"type":"pick","string":6,"fret":0},
+    {"beat":30,"type":"pick","string":6,"fret":1},
+    {"beat":31,"type":"pick","string":6,"fret":3},
+    {"beat":32,"type":"pick","string":6,"fret":0}
+  ]
+}
