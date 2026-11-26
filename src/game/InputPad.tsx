@@ -196,7 +196,11 @@ const InputPad = forwardRef<PadHandle, Props>(function InputPad(
     const zone = zoneOf(e.clientX, e.clientY)
     if (!zone) return
     e.preventDefault()
-    ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+    try {
+      ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+    } catch {
+      /* 캡처가 안 되는 포인터는 그냥 둬요 */
+    }
     const ts = e.timeStamp
     if (zone === 'right') {
       const rr = rightRef.current!.getBoundingClientRect()

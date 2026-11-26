@@ -5,6 +5,9 @@
 import type { Note, Stage, StrumNote, VibratoNote } from '../data/types'
 import { CHORDS, idx, shapeMatches } from '../data/chords'
 
+/** 파워코드 (E5, G5f 같은 것) */
+export const isPower = (id: string) => /5/.test(id)
+
 export const PERFECT = 0.05
 export const GOOD = 0.11
 
@@ -220,6 +223,8 @@ export class Judge {
     if (jn.grade !== 'perfect' || jn.note.type !== 'strum') return false
     const chord = CHORDS[jn.note.chord]
     if (!chord) return false
+    // 파워코드는 나머지 줄을 손가락으로 막고 치니까 x 줄 검사를 안 해요 (PLAN.md 9.1)
+    if (isPower(chord.id)) return false
     for (const s of crossed) {
       if (chord.frets[idx(s)] < 0) {
         this.counts.perfect--

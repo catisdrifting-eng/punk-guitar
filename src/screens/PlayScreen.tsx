@@ -8,7 +8,7 @@ import { CHORDS, detectChord, idx } from '../data/chords'
 import { Band, Guitar, Scheduler, nativeContext, setMasterVolume, startAudio } from '../audio/engine'
 import { buildBacking } from '../audio/backing'
 import { AudioClock } from '../game/clock'
-import { Judge, type JNote, type JudgeEvent } from '../game/judge'
+import { Judge, isPower, type JNote, type JudgeEvent } from '../game/judge'
 import { LaneRenderer } from '../game/renderer'
 import InputPad, { chordSpots, fretWindow, type PadEvent, type PadHandle, type PadHint } from '../game/InputPad'
 import { getState, useStore } from '../lib/storage'
@@ -340,7 +340,7 @@ export default function PlayScreen({ stage, speed, onFinish, onExit, onRetry }: 
           r.strums.delete(e.id)
           if (jn && jn.note.type === 'strum') {
             const chord = CHORDS[jn.note.chord]
-            const xs = [...e.crossed].filter((s) => chord && chord.frets[idx(s)] < 0)
+            const xs = isPower(jn.note.chord) ? [] : [...e.crossed].filter((s) => chord && chord.frets[idx(s)] < 0)
             if (xs.length) xs.forEach((s) => r.guitar.thud(s, now))
             r.judge.strumEnd(jn, e.crossed)
           }

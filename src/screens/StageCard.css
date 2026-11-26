@@ -118,3 +118,12 @@
     flex-basis: 220px;
   }
 }
+.card__tut {
+  min-height: var(--touch-min);
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}

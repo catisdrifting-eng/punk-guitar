@@ -1,0 +1,196 @@
+.tut {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-ink);
+  touch-action: none;
+}
+.tut__bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: calc(36px + var(--safe-top));
+  padding: var(--safe-top) calc(var(--space-2) + var(--safe-right)) 0 calc(var(--space-4) + var(--safe-left));
+  background: var(--color-pink);
+  border-bottom: var(--line-thick) solid var(--color-ink);
+}
+.tut__tag {
+  font-family: var(--font-title);
+  font-size: var(--text-md);
+}
+.tut__stage {
+  padding: 0 var(--space-1);
+  background: var(--color-ink);
+  color: var(--color-yellow);
+  font-family: var(--font-num);
+}
+.tut__space {
+  flex: 1;
+}
+.tut__skip {
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  border: none;
+  background: none;
+  font-family: var(--font-title);
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.tut__top {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-3) calc(var(--space-4) + var(--safe-right)) var(--space-3) calc(var(--space-4) + var(--safe-left));
+  background-color: var(--color-yellow);
+  background-image: var(--texture-halftone);
+  background-size: var(--texture-halftone-size);
+}
+.tut__board {
+  position: relative;
+  flex: 0 0 52%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bigboard {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-height: 170px;
+  background: color-mix(in srgb, var(--color-yellow) 18%, var(--color-paper));
+  border: var(--line-thick) solid var(--color-ink);
+  box-shadow: var(--shadow-print);
+}
+.bigboard__string {
+  position: absolute;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  background: var(--color-ink);
+}
+.bigboard__string.is-on {
+  background: var(--color-pink);
+  box-shadow: 0 0 0 2px var(--color-pink);
+}
+.bigboard__string.is-x {
+  opacity: 0.3;
+}
+.bigboard__mark {
+  position: absolute;
+  left: -18px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-num);
+  font-size: var(--text-sm);
+}
+.bigboard__mark.is-right {
+  left: auto;
+  right: -18px;
+}
+.bigboard__wire {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--line-thin);
+  margin-left: -1px;
+  background: var(--color-smudge);
+}
+.bigboard__wire.is-nut {
+  width: 7px;
+  margin-left: -3px;
+  background: var(--color-ink);
+}
+.bigboard__num {
+  position: absolute;
+  bottom: -18px;
+  transform: translateX(-50%);
+  font-family: var(--font-num);
+  font-size: var(--text-xs);
+}
+/* 손가락 스티커 */
+.bigboard__finger {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-pink);
+  border: var(--line-thick) solid var(--color-ink);
+  box-shadow: 2px 2px 0 var(--color-ink);
+  font-family: var(--font-num);
+  font-size: var(--text-md);
+}
+.tut__chordname {
+  position: absolute;
+  top: -6px;
+  left: 8px;
+  padding: 0 var(--space-2);
+  background: var(--color-ink);
+  color: var(--color-yellow);
+  font-family: var(--font-num);
+  font-size: var(--text-xl);
+  transform: rotate(-4deg);
+}
+.tut__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  align-items: flex-start;
+}
+.tut__title {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: var(--text-xl);
+  text-shadow: var(--misprint);
+}
+.tut__line {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+.tut__memo {
+  margin: var(--space-1) 0 0;
+  padding: 0 var(--space-2);
+  background: var(--color-paper);
+  border: var(--line-thin) solid var(--color-ink);
+  font-family: var(--font-hand);
+  font-size: var(--text-xl);
+  line-height: 1.2;
+  transform: rotate(-1.5deg);
+}
+.tut__memo b {
+  font-family: var(--font-num);
+  font-weight: 400;
+  font-size: var(--text-md);
+  color: var(--color-pink);
+}
+.tut__memo.is-wait {
+  opacity: 0.7;
+}
+.tut__ok {
+  position: absolute;
+  right: 12%;
+  top: 30%;
+  padding: var(--space-1) var(--space-4);
+  border: 4px solid var(--color-pink);
+  background: var(--color-paper);
+  color: var(--color-pink);
+  font-family: var(--font-title);
+  font-size: var(--text-2xl);
+  pointer-events: none;
+}
+.tut__pad {
+  flex: 0 0 40%;
+  border-top: var(--line-thick) solid var(--color-ink);
+}

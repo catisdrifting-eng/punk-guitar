@@ -5,6 +5,9 @@ import ResultScreen from './screens/ResultScreen'
 import SyncScreen from './screens/SyncScreen'
 import MapScreen from './screens/MapScreen'
 import StageCard from './screens/StageCard'
+import TutorialScreen from './screens/TutorialScreen'
+import CodexScreen from './screens/CodexScreen'
+import { TUTORIALS } from './data/tutorials'
 import { useIsPortrait } from './lib/useIsPortrait'
 import { stageById, nextStage } from './data/stages'
 import { getState, saveResult, setOnboarded } from './lib/storage'
@@ -18,6 +21,8 @@ type Screen =
   | { name: 'start' }
   | { name: 'map'; card?: string | null; justCleared?: string | null }
   | { name: 'play'; stageId: string; speed: number; nonce: number }
+  | { name: 'tutorial'; stageId: string; speed: number }
+  | { name: 'codex' }
   | { name: 'result'; result: PlayResult; newBest: boolean; firstClear: boolean }
   | { name: 'sync'; back: Screen }
 
@@ -31,6 +36,16 @@ export default function App() {
     setScreen({ name: 'play', stageId, speed, nonce: Date.now() })
   }
 
+  /** 새 개념이 있는 스테이지는 처음에 튜토리얼부터 (깬 다음엔 건너뛰어요) */
+  const begin = (stageId: string, speed = 1, forceTutorial = false) => {
+    const st = stageById(stageId)
+    const cleared = (getState().progress[stageId]?.stars ?? 0) > 0
+    if (st?.tutorial && TUTORIALS[st.tutorial] && (!cleared || forceTutorial)) {
+      void startAudio()
+      setScreen({ name: 'tutorial', stageId, speed })
+    } else play(stageId, speed)
+  }
+
   const toMap = (justCleared: string | null = null) => {
     setOnboarded()
     setScreen({ name: 'map', justCleared })
@@ -39,7 +54,7 @@ export default function App() {
   let body: React.ReactNode = null
   switch (screen.name) {
     case 'start':
-      body = <StartScreen onStart={() => play('1-1')} onSync={() => setScreen({ name: 'sync', back: screen })} />
+      body = <StartScreen onStart={() => begin('1-1')} onSync={() => setScreen({ name: 'sync', back: screen })} />
       break
     case 'map':
       body = (
@@ -47,10 +62,16 @@ export default function App() {
           <MapScreen
             justCleared={screen.justCleared}
             onOpen={(id) => setScreen({ ...screen, card: id, justCleared: null })}
+            onCodex={() => setScreen({ name: 'codex' })}
             onSettings={() => setScreen({ name: 'sync', back: { name: 'map' } })}
           />
           {screen.card && stageById(screen.card) && (
-            <StageCard stage={stageById(screen.card)!} onClose={() => setScreen({ name: 'map' })} onStart={(speed) => play(screen.card!, speed)} />
+            <StageCard
+              stage={stageById(screen.card)!}
+              onClose={() => setScreen({ name: 'map' })}
+              onStart={(speed) => begin(screen.card!, speed)}
+              onTutorial={() => begin(screen.card!, 1, true)}
+            />
           )}
         </>
       )
@@ -91,13 +112,21 @@ export default function App() {
             if (!next) return
             // 보스를 깨면 지도로 가서 새 포스터가 붙는 걸 봐요
             if (stage.boss && screen.firstClear) toMap(justCleared)
-            else play(next.id)
+            else begin(next.id)
           }}
           onMap={() => toMap(justCleared)}
         />
       )
       break
     }
+    case 'tutorial': {
+      const st = stageById(screen.stageId)!
+      body = <TutorialScreen key={st.id} stage={st} onDone={() => play(st.id, screen.speed)} />
+      break
+    }
+    case 'codex':
+      body = <CodexScreen onBack={() => setScreen({ name: 'map' })} />
+      break
     case 'sync':
       body = <SyncScreen onBack={() => setScreen(screen.back)} />
       break

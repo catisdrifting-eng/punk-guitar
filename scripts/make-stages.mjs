@@ -193,6 +193,169 @@ stage({
   ],
 })
 
+
+/* ═════════════ 월드 2. 파워코드 (버튼 → 모양, 70→100) ═════════════ */
+
+const Q = 'D . D . D . D .' // 4분음표 다운
+const E8 = 'D D D D D D D D' // 8분음표 다운 (펑크식 다운피킹)
+
+stage({
+  id: '2-1',
+  title: 'E5',
+  learn: '손가락 하나로 내는 첫 록 사운드. 버튼을 누른 채로 쓸어요',
+  bpm: 70,
+  input: 'button',
+  tutorial: 'chord-E5',
+  buttons: ['E5'],
+  style: 'half',
+  notes: [
+    strums('D . . . D . . .', 'E5', 1), strums('D . . . D . . .', 'E5', 2),
+    strums(Q, 'E5', 3), strums(Q, 'E5', 4), strums(Q, 'E5', 5), strums(Q, 'E5', 6),
+    strums('D . D . D D D .', 'E5', 7), strums('D . D . D D D .', 'E5', 8), strums('D . . . . . . .', 'E5', 9),
+  ],
+})
+
+stage({
+  id: '2-2',
+  title: 'A5',
+  learn: 'E5 모양을 한 줄만 옮기면 A5',
+  bpm: 74,
+  input: 'button',
+  tutorial: 'move-E5-A5',
+  buttons: ['E5', 'A5'],
+  style: 'half',
+  notes: [
+    strums('D . . . D . . .', 'A5', 1), strums(Q, 'A5', 2), strums(Q, 'A5', 3), strums('D . D . D D D .', 'A5', 4),
+    strums(Q, 'A5', 5), strums(Q, 'A5', 6), strums(Q, 'E5', 7), strums(Q, 'A5', 8), strums('D . . . . . . .', 'A5', 9),
+  ],
+})
+
+stage({
+  id: '2-3',
+  title: 'E5 ↔ A5',
+  learn: '두 코드를 바꿔 가며 쳐요',
+  bpm: 78,
+  input: 'button',
+  buttons: ['E5', 'A5'],
+  notes: [
+    prog([['E5', Q], ['A5', Q], ['E5', Q], ['A5', Q]], 1),
+    prog([['E5', 'D . D . . . . .'], ['E5', Q]], 5),
+    strums('. . . . D . D .', 'A5', 5),
+    prog([['A5', 'D D D D . . . .'], ['E5', Q], ['A5', 'D . D . D . . .']], 7),
+    strums('. . . . D D D D', 'E5', 7),
+  ],
+})
+
+stage({
+  id: '2-4',
+  title: 'G5',
+  learn: '검지와 약지로 잡는, 옮길 수 있는 모양',
+  bpm: 80,
+  input: 'button',
+  tutorial: 'chord-G5',
+  buttons: ['E5', 'G5', 'A5'],
+  notes: [
+    prog([['G5', Q], ['G5', Q], ['E5', Q], ['G5', Q], ['E5', Q], ['G5', Q], ['A5', Q], ['G5', E8], ['E5', 'D . . . . . . .']], 1),
+  ],
+})
+
+stage({
+  id: '2-5',
+  title: '모양 미끄러지기',
+  learn: '같은 모양으로 F5(1프렛), G5(3프렛), A5(5프렛)',
+  bpm: 84,
+  input: 'button',
+  tutorial: 'move-F5-G5-A5h',
+  buttons: ['F5', 'G5', 'A5h'],
+  notes: [
+    prog([['F5', Q], ['G5', Q], ['A5h', Q], ['G5', Q], ['F5', E8], ['G5', E8], ['A5h', E8], ['G5', 'D . D . D . . .'], ['F5', 'D . . . . . . .']], 1),
+  ],
+})
+
+stage({
+  id: '2-6',
+  title: '5번 줄에서',
+  learn: '같은 모양을 5번 줄에서: C5(3프렛), D5(5프렛)',
+  bpm: 88,
+  input: 'button',
+  tutorial: 'move-C5-D5',
+  buttons: ['G5', 'C5', 'D5'],
+  notes: [
+    prog([['C5', Q], ['D5', Q], ['C5', Q], ['G5', Q], ['C5', E8], ['D5', E8], ['G5', E8], ['C5', 'D D D D D . . .'], ['D5', 'D . . . . . . .']], 1),
+  ],
+})
+
+stage({
+  id: '2-7',
+  title: '팜뮤트',
+  learn: "손바닥으로 줄을 살짝 막아 '칙칙' 소리 내기. 오른쪽 끝 줄무늬에서 쓸어요",
+  bpm: 92,
+  input: 'button',
+  tutorial: 'palm-mute',
+  buttons: ['E5', 'A5', 'G5'],
+  style: 'drive',
+  notes: [
+    prog(
+      [
+        ['E5', 'd . d . d . d .'],
+        ['E5', 'd d d d d d d d'],
+        ['E5', 'd d d d D . D .'],
+        ['A5', 'd d d d D . D .'],
+        ['E5', 'd d d d D . D .'],
+        ['G5', 'd d d d D . . .'],
+        ['A5', 'd d d d d d D .'],
+        ['E5', 'd d d d D . . .'],
+      ],
+      1,
+    ),
+  ],
+})
+
+stage({
+  id: '2-8',
+  title: '직접 잡기',
+  learn: '버튼 없이 지판에서 E5, A5, G5를 잡아요',
+  bpm: 90,
+  input: 'shape',
+  tutorial: 'shape-grab',
+  notes: [
+    prog([['E5', Q], ['E5', Q], ['A5', Q], ['A5', Q], ['G5', Q], ['G5', Q], ['E5', 'D . D . D D D .'], ['A5', 'D . D . D D D .'], ['E5', 'D . . . . . . .']], 1),
+  ],
+})
+
+stage({
+  id: '2-9',
+  title: '보스 "첫 록 곡"',
+  learn: 'E5–G5–A5, 팜뮤트, 8분음표 다운피킹',
+  bpm: 100,
+  input: 'shape',
+  hint: 'name',
+  boss: true,
+  style: 'drive',
+  notes: [
+    prog(
+      [
+        ['E5', 'd d d d d d d d'],
+        ['E5', 'd d d d D . D .'],
+        ['G5', E8],
+        ['A5', E8],
+        ['E5', 'd d d d d d d d'],
+        ['E5', 'd d d d D . D .'],
+        ['G5', E8],
+        ['A5', 'D . D . D . D .'],
+        ['E5', E8],
+        ['G5', 'D D D D d d d d'],
+        ['A5', E8],
+        ['E5', 'd d d d D . . .'],
+        ['G5', 'D . D .'],
+      ],
+      1,
+    ),
+    strums('. . . . D D D D', 'A5', 13),
+    strums('D . . . . . . .', 'E5', 14),
+  ],
+})
+
 /* ═════════════ 파일 쓰기 ═════════════ */
 for (const s of stages) writeFileSync(join(OUT, `${s.id}.json`), dump(s))
 console.log(`스테이지 ${stages.length}개를 만들었어요`)

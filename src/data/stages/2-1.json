@@ -1,0 +1,50 @@
+{
+  "id": "2-1",
+  "world": 2,
+  "title": "E5",
+  "learn": "손가락 하나로 내는 첫 록 사운드. 버튼을 누른 채로 쓸어요",
+  "bpm": 70,
+  "input": "button",
+  "hint": "full",
+  "tutorial": "chord-E5",
+  "buttons": [
+    "E5"
+  ],
+  "backing": {
+    "style": "half",
+    "bars": 11
+  },
+  "notes": [
+    {"beat":4,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":6,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":8,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":10,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":12,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":13,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":14,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":15,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":16,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":17,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":18,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":19,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":20,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":21,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":22,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":23,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":24,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":25,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":26,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":27,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":28,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":29,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":30,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":30.5,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":31,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":32,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":33,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":34,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":34.5,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":35,"type":"strum","chord":"E5","dir":"down"},
+    {"beat":36,"type":"strum","chord":"E5","dir":"down"}
+  ]
+}

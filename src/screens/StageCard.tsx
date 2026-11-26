@@ -10,6 +10,7 @@ interface Props {
   stage: Stage
   onStart: (speed: number) => void
   onClose: () => void
+  onTutorial?: () => void
 }
 
 const INPUT_NAME: Record<string, string> = {
@@ -21,7 +22,7 @@ const INPUT_NAME: Record<string, string> = {
 
 const SPEEDS = [0.7, 0.85, 1]
 
-export default function StageCard({ stage, onStart, onClose }: Props) {
+export default function StageCard({ stage, onStart, onClose, onTutorial }: Props) {
   const rec = useStore((s) => s.progress[stage.id])
   const [speed, setSpeed] = useState(1)
 
@@ -48,6 +49,11 @@ export default function StageCard({ stage, onStart, onClose }: Props) {
             {INPUT_NAME[stage.sections ? 'shape' : stage.input]}
             {stage.sections ? ' + 구간마다 바뀜' : ''} · 속도 {stage.bpm}
           </p>
+          {rec && stage.tutorial && onTutorial && (
+            <button className="card__tut" onClick={onTutorial}>
+              튜토리얼 다시 보기
+            </button>
+          )}
         </div>
         <div className="card__right">
           <div className="card__best">
